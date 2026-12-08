@@ -1,5 +1,7 @@
 <!doctype html><html lang="en"><head><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1">
-<title>PLSI</title>
+<meta name="apple-mobile-web-app-capable" content="yes">
+<meta name="apple-mobile-web-app-title" content="Calerie PLSI">
+<title>Calerie PLSI</title>
 <style>
 :root{--bg:#f5f6fa;--card:#fff;--ink:#1f2535;--ink2:#4a5268;--mute:#7d859b;--line:#e4e7f0;--brand:#5d62d6;--teal:#3f9db5;--good:#1f8a5b;--bad:#c2452f;--warn:#b7791f;--soft:#eef0f8;--glow:linear-gradient(90deg,#3f9db5,#6f7fe0,#a892ea)}
 @media (prefers-color-scheme:dark){:root:not([data-theme=light]){--bg:#0f121a;--card:#171b26;--ink:#e9ebf3;--ink2:#bfc5d6;--mute:#8a92a8;--line:#272d3d;--brand:#9a9ef5;--teal:#6fc0d4;--good:#4ec38c;--bad:#f0806b;--warn:#e0a94a;--soft:#1e2433}}
@@ -41,7 +43,7 @@ const esc=s=>String(s??'').replace(/[&<>"]/g,c=>({'&':'&amp;','<':'&lt;','>':'&g
 const n=(v,d=1)=>v==null?'n/a':Number(v).toLocaleString('en-US',{minimumFractionDigits:d,maximumFractionDigits:d});
 const api=async(u,o)=>{const r=await fetch(u,o);const j=await r.json().catch(()=>({}));if(!r.ok)throw new Error(j.detail||r.statusText);return j};
 let S=null,META=null,WHO=localStorage.getItem('plsi-who')||'',TAB=location.hash.slice(1)||'overview';
-const TABS=[['overview','Overview'],['blood','Blood'],['body','Body'],['experiments','Experiments'],['research','Research'],['ask','Ask'],['data','Data']];
+const TABS=[['overview','Overview'],['meals','Meals'],['blood','Blood'],['body','Body'],['experiments','Experiments'],['research','Research'],['ask','Ask'],['data','Data']];
 const wordPill=w=>w?`<span class="pill ${w=='improving'?'good':w=='worsening'||w=='moving away from mid-range'?'bad':''}">${esc(w)}</span>`:'';
 const flagPill=f=>`<span class="pill ${f=='in range'?'good':'warn'}">${esc(f)}</span>`;
 function md(t){let h='',ul=false;for(const raw of t.split('\n')){let l=esc(raw).replace(/\*\*(.+?)\*\*/g,'<b>$1</b>').replace(/(^|[^*])\*([^*]+)\*/g,'$1<i>$2</i>').replace(/`([^`]+)`/g,'<code>$1</code>');
@@ -72,7 +74,9 @@ $('#theme').onclick=()=>{const r=document.documentElement,d=r.dataset.theme||(ma
 if(localStorage.getItem('plsi-theme'))document.documentElement.dataset.theme=localStorage.getItem('plsi-theme');
 function draw(){const m=$('#main');m.innerHTML='';if(!WHO){m.append(welcome());return}
  if(WHO.startsWith('Demo'))m.append(E('div',{class:'banner',html:'<b>Synthetic demo data.</b> This profile is a made-up person, used to show how PLSI works. None of these numbers are real. <a href="#" id="rmdemo">Remove demo</a>'}));
- m.append(({overview,blood,body,experiments,research,ask,data})[TAB]());const r=$('#rmdemo');if(r)r.onclick=async e=>{e.preventDefault();await api('/api/demo',{method:'DELETE'});WHO='';await boot()}}
+ m.append(({overview,meals,blood,body,experiments,research,ask,data})[TAB]());const r=$('#rmdemo');if(r)r.onclick=async e=>{e.preventDefault();await api('/api/demo',{method:'DELETE'});WHO='';await boot()}}
+function meals(){const u=(location.port==='8456')?`${location.protocol}//${location.hostname}:8451/`:`${location.protocol}//${location.hostname}:8098/`;
+ return E('div',{class:'card',style:'padding:0;overflow:hidden'},E('div',{class:'row',style:'padding:10px 14px;border-bottom:1px solid var(--line);justify-content:space-between'},E('span',{class:'small mute'},'Forkcast · Meals, Macros, Micros & Steps'),E('a',{href:u,target:'_blank',rel:'noopener',class:'small',style:'color:var(--brand);font-weight:600;text-decoration:none'},'Open full screen ↗')),E('iframe',{src:u,style:'width:100%;height:calc(100vh - 170px);min-height:640px;border:0;display:block;background:var(--bg)'}))}
 function welcome(){return E('div',{class:'card empty',html:'<b>Welcome to PLSI</b>Add a profile, then drop in blood work and a fitness-tracker export.<br><br>'},E('div',{class:'row',style:'justify-content:center'},E('button',{class:'pri',onclick:profileForm},'Create a profile'),E('button',{onclick:async e=>{e.target.disabled=true;e.target.textContent='Loading…';await api('/api/demo',{method:'POST'});WHO='Demo (synthetic)';localStorage.setItem('plsi-who',WHO);await boot()}},'Try it with made-up demo data')))}
 function profileForm(){const p=(META.profiles.find(x=>x.name==WHO))||{};const f=E('form',{class:'card'},E('h3',{},'Profile'),E('div',{class:'f'},
  E('div',{},E('label',{},'Name'),E('input',{name:'name',value:'',placeholder:'Your name',required:''})),E('div',{},E('label',{},'Date of birth (needed for biological age)'),E('input',{name:'dob',type:'date'})),
