@@ -1,0 +1,8 @@
+.venv/
+__pycache__/
+*.pyc
+plsi/data/
+forkcast/data/
+*.sqlite
+*.db
+.DS_Store

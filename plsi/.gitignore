@@ -1,0 +1,7 @@
+# Health data never goes in the repository.
+data/
+shots/
+__pycache__/
+*.pyc
+*.sqlite*
+*.log

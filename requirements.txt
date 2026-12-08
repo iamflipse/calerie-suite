@@ -1,0 +1,7 @@
+numpy
+scipy
+fastapi
+uvicorn
+python-multipart
+pymupdf
+pillow
