@@ -17,10 +17,14 @@ def _prof(c, name):
 
 
 def _summary(c, prof, fresh=False):
-    key = prof["id"]; stamp = (c.execute("SELECT COALESCE(MAX(added),0) FROM labs WHERE profile=?", (key,)).fetchone()[0],
-                               c.execute("SELECT COUNT(*) FROM daily WHERE profile=?", (key,)).fetchone()[0],
-                               c.execute("SELECT COUNT(*), COALESCE(MAX(registered),0) FROM experiments WHERE profile=?", (key,)).fetchone()[:],
-                               tuple(prof), c.execute("SELECT COUNT(*) FROM labs WHERE profile=? AND status='ok'", (key,)).fetchone()[0])
+    key = prof["id"]
+    if not prof["name"].startswith("Demo"):
+        try: forkcast.ingest(c, key)
+        except Exception: pass
+    stamp = (c.execute("SELECT COALESCE(MAX(added),0) FROM labs WHERE profile=?", (key,)).fetchone()[0],
+             c.execute("SELECT COUNT(*), COALESCE(ROUND(SUM(value),2),0) FROM daily WHERE profile=?", (key,)).fetchone()[:],
+             c.execute("SELECT COUNT(*), COALESCE(MAX(registered),0) FROM experiments WHERE profile=?", (key,)).fetchone()[:],
+             tuple(prof), c.execute("SELECT COUNT(*) FROM labs WHERE profile=? AND status='ok'", (key,)).fetchone()[0])
     with _lock:
         if not fresh and key in _cache and _cache[key][0] == stamp: return _cache[key][1]
     s = analyze.summary(c, prof)
