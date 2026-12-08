@@ -379,10 +379,11 @@ async function loadDay(day = S.day) {
 async function refresh() { await loadDay(S.day); render(); }
 
 function renderPlsi(el) {
-  const url = location.port === '8451'
+  const th = document.documentElement.dataset.theme || 'light';
+  const url = (location.port === '8451'
     ? `${location.protocol}//${location.hostname}:8456/`
-    : `${location.protocol}//${location.hostname}:8097/`;
-  el.innerHTML = `<div style="margin:-12px -12px 0;height:calc(100vh - 76px);"><iframe src="${url}" style="width:100%;height:100%;border:0;display:block;background:var(--bg,#F4F2EC)"></iframe></div>`;
+    : `${location.protocol}//${location.hostname}:8097/`) + `?embed=1&theme=${encodeURIComponent(th)}`;
+  el.innerHTML = `<div style="margin:-14px -16px -108px;height:calc(100vh - 68px);"><iframe src="${url}" style="width:100%;height:100%;border:0;display:block;background:var(--bg)"></iframe></div>`;
 }
 
 /* ---------- shell ---------- */
