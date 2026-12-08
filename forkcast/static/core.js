@@ -378,16 +378,23 @@ async function loadDay(day = S.day) {
 }
 async function refresh() { await loadDay(S.day); render(); }
 
+function renderPlsi(el) {
+  const url = location.port === '8451'
+    ? `${location.protocol}//${location.hostname}:8456/`
+    : `${location.protocol}//${location.hostname}:8097/`;
+  el.innerHTML = `<div style="margin:-12px -12px 0;height:calc(100vh - 76px);"><iframe src="${url}" style="width:100%;height:100%;border:0;display:block;background:var(--bg,#F4F2EC)"></iframe></div>`;
+}
+
 /* ---------- shell ---------- */
 function render() {
   if (!S.profile.onboarded) return renderOnboarding();
   const app = $('#app');
-  const view = { home: renderHome, progress: renderProgress, family: renderFamily, settings: renderSettings }[S.tab];
+  const view = { home: renderHome, progress: renderProgress, plsi: renderPlsi, family: renderFamily, settings: renderSettings }[S.tab];
   const unseen = (S.data && S.data.cheers_unseen) || 0;
   app.innerHTML = `<div class="page" id="view"></div>
     <nav class="nav"><div class="in">
       <div class="tabs">
-        ${[['home', 'home', 'Home'], ['progress', 'chart', 'Progress'], ['family', 'users', 'Family'], ['settings', 'gear', 'Settings']].map(([t, i, l]) =>
+        ${[['home', 'home', 'Home'], ['progress', 'chart', 'Progress'], ['plsi', 'spark', 'PLSI'], ['family', 'users', 'Family'], ['settings', 'gear', 'Settings']].map(([t, i, l]) =>
           `<button class="${S.tab === t ? 'on' : ''}" data-act="tab" data-tab="${t}">${icon(i)}${t === 'family' && unseen ? '<i class="badge"></i>' : ''}<span>${l}</span></button>`).join('')}
       </div>
       <button class="fab" data-act="add" aria-label="Log food">${icon('plus')}</button>
