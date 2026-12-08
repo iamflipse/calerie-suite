@@ -1,6 +1,6 @@
 /* Forkcast service worker: makes it installable and shows the shell if the network blips.
    Network first for everything; the API and photos are never cached here. */
-const CACHE = 'forkcast-v18';
+const CACHE = 'forkcast-v19';
 const SHELL = ['/', '/static/app.css', '/static/core.js', '/static/onboard.js', '/static/home.js', '/static/scan.js', '/static/activity.js',
   '/static/editor.js', '/static/progress.js', '/static/nutrients.js', '/static/family.js', '/static/health.js', '/static/diet.js', '/static/profiles.js', '/static/settings.js', '/static/icons/icon-192.png'];
 self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(SHELL)).then(() => self.skipWaiting())); });

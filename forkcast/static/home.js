@@ -119,6 +119,11 @@ ACT.meal = b => {
 
 /* ---------- the + menu ---------- */
 ACT.add = () => {
+  if (S.tab === 'plsi') {
+    const f = $('#plsiFrame');
+    if (f) f.src = plsiUrl('data');
+    return;
+  }
   openSheet(`<h2>Log${S.day === today() ? '' : ' · ' + esc(niceDay(S.day))}</h2>
     <div class="addgrid">
       <button class="primary" data-act="goCamera"><span class="ai">${icon('camera')}</span><span>Scan a meal<small>Take or upload a photo</small></span></button>
@@ -128,8 +133,10 @@ ACT.add = () => {
       <button data-act="goLabel"><span class="ai">${icon('tag')}</span><span>Nutrition label<small>Photograph the panel</small></span></button>
       <button data-act="goSaved"><span class="ai">${icon('bookmark')}</span><span>Saved & recent<small>Log it again</small></span></button>
       <button data-act="goExercise"><span class="ai">${icon('dumbbell')}</span><span>Exercise<small>Run, weights, walk…</small></span></button>
+      <button data-act="goLabs"><span class="ai">${icon('spark')}</span><span>Upload blood work<small>Quest / Labcorp PDF or CSV</small></span></button>
     </div>`, { panel: true });
 };
+ACT.goLabs = () => swap(() => { S.tab = 'plsi'; S.plsiHash = 'data'; render(); });
 const swap = async fn => { await closeSheet(); setTimeout(fn, 40); };   // close the menu, then open the next screen
 ACT.goCamera = () => swap(() => openCamera('food'));
 ACT.goBarcode = () => swap(() => openCamera('barcode'));
